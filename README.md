@@ -1,99 +1,128 @@
-# hey, i'm rishit 👋
+# hey, i'm rishit
 
-MS CS @ Arizona State · building things that don't fall over
+MS CS at Arizona State, graduating May 2027. I build backend and ML systems, and the part I care about most is the one nobody demos: what happens when things fail.
 
-I care about backend systems and ML that actually works in production — not notebooks, not demos, not wrappers around an API. If it doesn't have latency targets, drift monitoring, and a way to fail gracefully, it's not done.
+Looking for 2027 new grad roles in **backend, ML infrastructure and distributed systems**. Open to relocating.
 
-When I'm not writing code I'm watching F1 or arguing about NBA advanced stats — turns out both are just distributed systems with worse uptime.
-
----
-
-## three things I'd bring up in an interview before you asked
-
-**A "hard on tires" driver rating was actually just a fast car.** Building the F1 strategy model, I scored each driver's tire management as the slope of lap time vs. tire age. The number looked clean — until I noticed it was quietly rating every driver in a fast car as "hard on tires," because a fast car degrades its tires visibly regardless of driving style. Fixed it by comparing each driver only to their own teammate in the same race — identical machinery, isolates the human variable. Perez and Bottas flipped from "hard" to correctly "easy" the moment I did.
-
-**A model that scored worse than a coin flip taught me to check my labels before my architecture.** The DNF-risk sub-model started at AUC 0.35 — actively anti-predictive. The bug wasn't the model, it was upstream: I'd labeled DNFs from a free-text status string instead of Ergast's structured finish-position field, which silently mislabeled cars that finished laps down as retirements. Fixing the label alone took it from 0.35 to 0.645; a driver-form embedding pushed it to 0.70.
-
-**An anomaly score is a feature, not a verdict.** RiskStream's fraud detector doesn't hard-gate on the Isolation Forest anomaly score — it feeds that score into XGBoost as a 14th input and lets the model learn how much to trust it. A hard gate turns every false anomaly into a false decline; letting XGBoost weigh it against thirteen other features cut false positives without cutting recall.
+[portfolio](https://rishitbafna.vercel.app) · [linkedin](https://linkedin.com/in/rishit-bafna) · [bafnarishit@gmail.com](mailto:bafnarishit@gmail.com)
 
 ---
 
-## what i've built
+## the corrections page
 
-[#what-ive-built](#what-ive-built)
+Two of my projects used to claim things I had never measured. So I measured them.
 
-**[F1 Race Strategy RL](https://github.com/rbafna1978/f1_strategy)** — PPO agent for real F1 race strategy
-Multi-agent environment covering all 20 cars, 142-dimensional observation space, counterfactual reward shaping, learned driver/constructor form embeddings. 188K laps of historical data (2018–2025), with three frozen sub-models (tire degradation, DNF risk, safety-car probability) acting as a physics engine under the RL layer. Started after reading Imperial/Mercedes' RSRL paper and thinking the multi-agent version was worth building.
+```diff
+- distributed-kv-store   "zero data loss, sub-5ms latency"
++ distributed-kv-store   0 of 4,000 acknowledged writes lost · new leader in 20 of 20 kills (was 2 of 20) · writes 49ms → 16ms
 
-`Python · PyTorch · FastAPI · React · OpenF1`
-
----
-
-**[RiskStream](https://github.com/rbafna1978/RiskStream)** — end-to-end fraud detection over 500K transactions
-Point-in-time correct features (no label leakage), XGBoost + Isolation Forest, PR-AUC 0.96 at 0.17% class imbalance. FastAPI inference at p99 < 50ms with zero hot-path DB reads. PSI-based drift monitoring retrains and hot-swaps the model without a service restart. Built because most fraud-detection tutorials stop before the part that matters.
-
-`Python · XGBoost · FastAPI · Redis · MLflow · Docker · PostgreSQL`
-
----
-
-**CyberSentient RAG** *(private team repo)* — hybrid retrieval over 100K+ CVE/CWE/CAPEC records
-Dense vectors + BM25 + Reciprocal Rank Fusion, cross-encoder reranked to kill false positives on ambiguous CVE lookups. 400ms end-to-end across a 6-feed ingestion pipeline. My piece was the hybrid retrieval pipeline and the writeup.
-
-`Python · Qwen3-Embedding-8B · Qdrant · BM25 · FastAPI`
-
----
-
-**[Distributed KV Store](https://github.com/rbafna1978/distributed-kv-store)** — Raft consensus from scratch
-5-node cluster, gRPC transport, sub-5ms reads, chaos-tested leader failover with zero data loss. Built this to actually understand the protocol, not just cite the paper.
-
-`Java · Raft · gRPC · Protocol Buffers · Docker`
-
----
-
-**[AI Interview Coach](https://interview-helper-three.vercel.app)** — live voice transcription, real-time feedback · [live ↗](https://interview-helper-three.vercel.app)
-Browser-native voice via Web Speech API. Scores STAR structure, filler word density, and pacing in under 3 seconds. Used by 50+ students.
-
-`React · Web Speech API · Node.js · PostgreSQL`
-
----
-
-## papers i've read and actually used
-
-[#papers-ive-read-and-actually-used](#papers-ive-read-and-actually-used)
-
-- [Raft: In Search of an Understandable Consensus Algorithm](https://raft.github.io/raft.pdf) — built a 5-node cluster from it
-- [Explainable RL for F1 Race Strategy](https://arxiv.org/abs/2501.04068) — Mercedes/Imperial, SAC'25 — sparked the F1 RL project, borrowed the tire allocation insight
-- [Dynamo: Amazon's Highly Available Key-Value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)
-- [Bigtable: A Distributed Storage System for Structured Data](https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf)
-- [The Google File System](https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf)
-- [MapReduce: Simplified Data Processing on Large Clusters](https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf)
-
----
-
-## stack
-
-[#stack](#stack)
-
+- RiskStream             "0.94 PR-AUC, p99 under 50ms"
++ RiskStream             0.929 PR-AUC on held-out data, after fixing a label leak · p99 under 50ms up to 600 req/s (was 225)
 ```
-languages    Python  Java  TypeScript  JavaScript  C++  SQL
-backend      FastAPI  Node.js  Express  gRPC  WebSockets
-ml / data    XGBoost  PyTorch  scikit-learn  MLflow  Qdrant  Redis
-frontend     React  Next.js  Three.js  Tailwind
-infra        Docker  AWS (S3, EC2)  PostgreSQL  Linux
+
+Smaller numbers, but every one of them has a test or a benchmark file behind it.
+
+---
+
+## what i'm building
+
+| project | what it is | the number |
+|---|---|---|
+| [**distributed-kv-store**](https://github.com/rbafna1978/distributed-kv-store) | Raft in Java with an fsynced log, snapshots and linearizable reads, plus tests that SIGKILL and partition a 5-node cluster | 0 of 4,000 writes lost |
+| [**RiskStream**](https://github.com/rbafna1978/RiskStream) | Real-time fraud detection: point-in-time features, XGBoost with an Isolation Forest score, drift-triggered retraining | 0.929 PR-AUC, held-out |
+| [**f1_strategy**](https://github.com/rbafna1978/f1_strategy) | 20-car multi-agent RL for pit strategy, with PPO written from scratch over 188K laps from 172 races | still in the pits (training) |
+| [**c-compiler**](https://github.com/rbafna1978/c-compiler) | A C-like language with shape-checked tensors that compiles to LLVM IR, where `grad()` is an AST transform | 3.04x on fused ops |
+| NBA outcome prediction *(team)* | Leak-free player ratings (RAPM) from 8 seasons of play-by-play, rebuilt weekly | 68% on 3,690 held-out games |
+| FOCUS *(team, LLM agents)* | Does clustering an agent's failures before feedback help it improve? | 22% vs 41%. our idea lost |
+
+---
+
+## three things i'd bring up before you asked
+
+<details>
+<summary><b>The label leak was hiding in three places</b> (RiskStream)</summary>
+<br>
+
+The merchant fraud rate feature was computed over every row, so it quietly knew the future. Then I found two more: early stopping, calibration and the decision threshold were all fitted on the test split. The fix was a time-based 64/16/20 split, a 7-day delay before a label counts as known, and tests that fail if any feature reads a future label. PR-AUC went from 0.937 to 0.929. The leaky feature turned out to add nothing at all.
+
+</details>
+
+<details>
+<summary><b>The election that never happened</b> (Raft)</summary>
+<br>
+
+During a partition test, the majority side cycled through terms without ever electing a leader. The node with the most up-to-date log kept resetting its election timer every time a stale candidate asked it for a vote, so it never ran itself. The fix: only reset the timer when granting a vote or hearing from the current leader. The linearizability test caught it, and now it guards against it.
+
+</details>
+
+<details>
+<summary><b>A "hard on tires" driver was actually a fast car</b> (F1)</summary>
+<br>
+
+I scored tire management as the slope of lap time against tire age. It looked clean until I noticed every driver in a fast car came out "hard on tires," because a fast car wears its tires visibly no matter who drives it. Comparing each driver only to their teammate in the same race (same machinery) isolated the human part, and Perez and Bottas flipped to "easy" right away.
+
+</details>
+
+---
+
+## how a write survives a crash
+
+```mermaid
+sequenceDiagram
+    participant C as client
+    participant L as leader
+    participant F as followers
+    C->>L: SET k v (with request id)
+    L->>L: append to log + fsync
+    L->>F: AppendEntries
+    F->>F: append + fsync
+    F-->>L: ok (majority)
+    L->>L: commit, apply to state machine
+    L-->>C: ok
 ```
+
+If the leader dies anywhere in there, the client retries with the same request id, and the write is applied exactly once.
+
+---
+
+## smaller things
+
+- [**easymon**](https://github.com/rbafna1978/easymon): a macOS terminal monitor that explains memory pressure in plain English
+- [**AI Interview Coach**](https://interview-helper-three.vercel.app): live transcription in the browser that scores STAR structure, filler words and pacing
+- [**GitHub Dependency Visualizer**](https://github.com/rbafna1978/github-dependency-visualizer): draws a repo's dependency graph and flags cycles and vulnerabilities
 
 ---
 
 ## where i've shipped production code
 
-[#where-ive-shipped-production-code](#where-ive-shipped-production-code)
+**J. Miller Custom Cues** · Aug to Dec 2025
+3D product configurator in Three.js and React that cut design revision cycles by 35%, on a PostgreSQL and Stripe backend that handled 100+ orders.
 
-**J. Miller Custom Cues** (Aug–Dec 2025) — 3D product configurator in Three.js + React, cut revision cycles 35%. PostgreSQL REST API + Stripe, 100+ orders, sub-200ms.
-
-**Winssoft Technologies** (May–Jul 2025) — optimized SQL over 200K+ records, 8s → 2s. Refactored payment microservice with idempotency guarantees across 5K+ daily transactions.
+**Winssoft Technologies** · May to Jul 2025
+Cut a dashboard from 8s to 2s with composite indexes and materialized views, and added idempotency checks to a payment service handling 5K+ transactions a day.
 
 ---
 
-open to new grad SWE roles · backend · ML infra · distributed systems · Tempe, AZ
+## stack
 
-<bafnarishit@gmail.com> · [linkedin](https://linkedin.com/in/rishit-bafna) · [portfolio](https://rishitbafna.vercel.app)
+```
+languages   Python  Java  C++  TypeScript  JavaScript  SQL
+backend     FastAPI  Node.js  Express  gRPC  Protocol Buffers
+ml          PyTorch  XGBoost  scikit-learn  pandas  MLflow
+data        PostgreSQL  Redis  MongoDB
+infra       Docker  GitHub Actions  Linux  Slurm
+frontend    React  Next.js  Three.js  Tailwind
+```
+
+## papers that turned into code
+
+- [Raft](https://raft.github.io/raft.pdf): I built it, then broke it on purpose
+- [Explainable RL for F1 Race Strategy](https://arxiv.org/abs/2501.04068) (Imperial and Mercedes, SAC'25): I thought it left a lot on the table, so I built a 20-car version
+
+Also on the shelf: Dynamo, Bigtable, GFS, MapReduce.
+
+---
+
+## off the clock
+
+F1, NBA, cricket and soccer, plus Marvel. Currently watching The Mentalist. Self-appointed film critic and sports analyst. F1 and the NBA are both distributed systems with worse uptime.
